@@ -1,0 +1,6 @@
+# Las facturas reales NUNCA se suben: solo los ejemplos ficticios
+data/*
+!data/ejemplo_*
+salida/*
+!salida/.gitkeep
+__pycache__/
