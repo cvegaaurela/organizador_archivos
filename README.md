@@ -1,6 +1,6 @@
 # Organizador de facturas electrónicas
 
-Toma los ZIP, XML y PDF que llegan al correo, los ordena por mes y proveedor con nombres claros y genera un índice en Excel.
+Toma los ZIP, XML y PDF que llegan al correo, los ordena por mes y fecha con nombres claros y genera un índice en Excel.
 
 ## Uso
 
@@ -15,15 +15,17 @@ Toma los ZIP, XML y PDF que llegan al correo, los ordena por mes y proveedor con
 salida/
 ├── indice.xlsx
 ├── 2026-09/
-│   └── Papeleria_Ejemplo_SAS_900111222/
-│       ├── 2026-09-15_Papeleria_Ejemplo_SAS_PE1001.xml
-│       └── 2026-09-15_Papeleria_Ejemplo_SAS_PE1001.pdf
+│   ├── 2026-09-15_Papeleria_Ejemplo_SAS_PE1001.pdf
+│   └── 2026-09-15_Papeleria_Ejemplo_SAS_PE1001.xml
 └── sin_clasificar/
 ```
 
 El índice tiene fecha, tipo, número, proveedor, NIT, subtotal, IVA, total, CUFE y enlaces a cada archivo.
 
 ## Cómo se comporta
+
+- El nombre empieza por la fecha (`AAAA-MM-DD`), así el explorador los muestra en orden cronológico.
+- Si prefieres una carpeta por proveedor dentro del mes, cambia `AGRUPAR_POR_PROVEEDOR = True` en `src/organizar.py`.
 
 - No mueve ni borra los originales: copia.
 - Se puede ejecutar las veces que quieras. No duplica facturas (compara el CUFE).

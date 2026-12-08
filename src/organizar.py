@@ -1,7 +1,7 @@
 """Organiza facturas electrónicas por mes y proveedor y genera un índice en Excel.
 
 Entrada: data/ (ZIP del correo, XML o PDF, también en subcarpetas).
-Salida: salida/AÑO-MES/PROVEEDOR_NIT/FECHA_PROVEEDOR_NUMERO.xml|pdf e indice.xlsx
+Salida: salida/AÑO-MES/FECHA_PROVEEDOR_NUMERO.xml|pdf (orden por fecha) e indice.xlsx
 Los originales nunca se mueven ni se borran.
 """
 import re
@@ -17,6 +17,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 ENTRADA = RAIZ / "data"
 SALIDA = RAIZ / "salida"
 PENDIENTES = SALIDA / "sin_clasificar"
+# True = además separa por proveedor dentro de cada mes
+AGRUPAR_POR_PROVEEDOR = False
 MAXIMO = 20 * 1024 * 1024  # tamaño máximo por archivo dentro de un ZIP
 TIPOS = {"Invoice": "Factura", "CreditNote": "Nota crédito", "DebitNote": "Nota débito"}
 NS = {
@@ -119,7 +121,9 @@ def paquetes():
 def ya_organizados() -> dict[str, Path]:
     """CUFE -> XML de lo que ya está en salida/."""
     encontrados = {}
-    for ruta in sorted(SALIDA.glob("*/*/*.xml")):
+    for ruta in sorted(SALIDA.rglob("*.xml")):
+        if PENDIENTES in ruta.parents:
+            continue
         try:
             datos = leer_xml(ruta.read_bytes())
         except (ValueError, ET.ParseError):
@@ -149,7 +153,9 @@ def organizar() -> tuple[int, int, int]:
                 repetidos += 1
                 continue
             proveedor = limpiar(d["proveedor"])
-            carpeta = SALIDA / d["fecha"][:7] / f"{proveedor}_{limpiar(d['nit'], 15)}"
+            carpeta = SALIDA / d["fecha"][:7]
+            if AGRUPAR_POR_PROVEEDOR:
+                carpeta /= f"{proveedor}_{limpiar(d['nit'], 15)}"
             base = guardar(carpeta / f"{d['fecha']}_{proveedor}_{limpiar(d['numero'], 20)}.xml", contenido)
             conocidos[clave] = base
             nuevos += 1
